@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy Valves — Configuratore Tecnico</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E30613;--red-dark:#b00410;--red-light:#ff2d3d;
+  --black:#1a1a1a;--anthracite:#2c2c2c;
+  --white:#fff;--gray-50:#f7f7f7;--gray-100:#ededed;--gray-200:#dcdcdc;
+  --gray-400:#9b9b9b;--gray-600:#555;--text:#1e1d1b;
+  --green:#2d6a2d;--green-bg:#e8f5e9;--amber:#92570a;--amber-bg:#fdf3e0;
+  --radius:6px;--radius-lg:12px;
+}
+body{font-family:'Barlow',sans-serif;background:var(--gray-50);color:var(--text);min-height:100vh}
+header{background:var(--black);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;border-bottom:3px solid var(--red)}
+.header-logo{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:6px}
+.header-logo .o-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:2px solid #fff;border-radius:50%;font-size:11px;font-weight:800}
+.header-logo span.red{color:var(--red);font-style:italic}
+.header-logo .sub{font-size:13px;font-weight:400;color:rgba(255,255,255,.5);margin-left:10px;text-transform:none;letter-spacing:0}
+.header-badge{font-size:10px;background:rgba(227,6,19,.15);color:#ff5762;border:1px solid rgba(227,6,19,.4);padding:4px 10px;border-radius:20px;font-weight:600;letter-spacing:.06em}
+main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem}
+.page-title{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--black);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.02em}
+.page-title .accent{color:var(--red)}
+.page-sub{font-size:13px;color:var(--gray-400);margin-bottom:2rem}
+.card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.5rem 1.75rem;margin-bottom:1.25rem;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.card-title{font-size:11px;font-weight:600;color:var(--gray-400);letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.25rem;padding-bottom:.6rem;border-bottom:2px solid var(--red)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em}
+select,input,textarea{font-family:'Barlow',sans-serif;font-size:13px;color:var(--text);background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);padding:10px 12px;outline:none;transition:border-color .15s;width:100%}
+select:focus,input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(227,6,19,.08)}
+.checkbox-group{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.cb-item{display:flex;align-items:center;gap:6px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:5px;padding:6px 11px;cursor:pointer;transition:all .12s;user-select:none;font-size:12px;color:var(--gray-600)}
+.cb-item:hover{border-color:var(--red);color:var(--black)}
+.cb-item input{width:13px;height:13px;accent-color:var(--red);cursor:pointer;flex-shrink:0}
+.cb-item input:checked+span{color:var(--red);font-weight:600}
+.btn-configure{width:100%;background:var(--red);color:#fff;border:none;border-radius:var(--radius);padding:14px 24px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.btn-configure:hover{background:var(--red-dark)}
+.result-wrap{display:none}
+.result-wrap.active{display:block}
+.result-header{background:var(--black);border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:1.5rem 2rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;border-bottom:3px solid var(--red)}
+.result-article{font-size:10px;font-weight:600;color:var(--red-light);letter-spacing:.16em;text-transform:uppercase;margin-bottom:5px}
+.result-name{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:#fff;line-height:1.1;text-transform:uppercase}
+.result-sub{font-size:13px;color:rgba(255,255,255,.6);margin-top:5px}
+.result-conf{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.conf-label{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase}
+.conf-val{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--red-light)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--gray-200);background:#fff;padding:0 1.75rem;overflow-x:auto}
+.tab{font-size:12px;font-weight:500;color:var(--gray-400);padding:13px 16px;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.tab:hover{color:var(--black)}
+.tab.active{color:var(--black);border-bottom-color:var(--red);font-weight:700}
+.tab-content{display:none;padding:1.75rem;background:#fff;border:1px solid var(--gray-200);border-top:none;border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+.tab-content.active{display:block}
+.specs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+.spec-item{background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius);padding:11px 13px;border-left:3px solid var(--red)}
+.spec-label{font-size:10px;color:var(--gray-400);margin-bottom:3px;letter-spacing:.04em;text-transform:uppercase}
+.spec-val{font-size:13px;font-weight:600;color:var(--black)}
+.section-label{font-size:10px;font-weight:700;color:var(--gray-400);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid var(--gray-100)}
+.result-text{font-size:13px;color:var(--gray-600);line-height:1.7;white-space:pre-wrap}
+.tags-list{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px}
+.tag.dark{background:rgba(26,26,26,.07);color:var(--black);border:1px solid rgba(26,26,26,.15)}
+.tag.green{background:var(--green-bg);color:var(--green);border:1px solid rgba(45,106,45,.2)}
+.tag.red{background:rgba(227,6,19,.08);color:var(--red);border:1px solid rgba(227,6,19,.2)}
+.cert-table{width:100%;border-collapse:collapse}
+.cert-table th{background:var(--black);color:#fff;font-size:11px;font-weight:600;padding:10px 12px;text-align:left;letter-spacing:.06em;text-transform:uppercase}
+.cert-table td{font-size:12px;padding:10px 12px;border-bottom:1px solid var(--gray-100);color:var(--gray-600);vertical-align:top}
+.cert-table tr:nth-child(even) td{background:var(--gray-50)}
+.cert-table td:first-child{font-weight:700;color:var(--black)}
+.cert-ok{color:var(--green);font-weight:700}
+.cert-req{color:var(--red);font-weight:700}
+.cert-opt{color:var(--gray-400);font-weight:600}
+.itp-section{margin-bottom:1.5rem}
+.itp-section-title{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--black);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.75rem;padding:.5rem 0;border-bottom:2px solid var(--red)}
+.itp-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.itp-table th{background:var(--black);color:#fff;padding:8px 10px;text-align:left;font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.itp-table td{padding:8px 10px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+.itp-table tr:nth-child(even) td{background:var(--gray-50)}
+.w-badge{font-size:10px;padding:2px 7px;border-radius:3px;font-weight:700}
+.w-h{background:#e3f2fd;color:#1565c0}
+.w-w{background:var(--green-bg);color:var(--green)}
+.w-r{background:var(--amber-bg);color:var(--amber)}
+.drawing-box{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.5rem;font-size:12px;color:var(--black);line-height:2}
+.drawing-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--black);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem}
+.dim-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--gray-100)}
+.dim-row:last-child{border-bottom:none}
+.dim-key{color:var(--red);font-weight:600;font-family:'DM Mono',monospace;font-size:12px}
+.dim-val{color:var(--black);font-weight:700}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option-card{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:1rem;border-left:3px solid var(--red)}
+.option-code{font-family:'DM Mono',monospace;font-size:10px;color:var(--red);font-weight:600;margin-bottom:3px;letter-spacing:.04em}
+.option-name{font-size:13px;font-weight:700;color:var(--black);margin-bottom:4px;text-transform:uppercase;letter-spacing:.02em}
+.option-desc{font-size:11px;color:var(--gray-600);line-height:1.5}
+.warn-box{background:#fff5f5;border:1px solid #ffd0d0;border-radius:var(--radius);padding:10px 13px;font-size:12px;color:#8b0008;line-height:1.6;margin-top:1rem;border-left:3px solid var(--red)}
+.note-box{background:rgba(26,26,26,.04);border-left:3px solid var(--red);border-radius:var(--radius);padding:10px 13px;font-size:12px;color:var(--black);line-height:1.6;margin-top:1rem}
+.result-actions{display:flex;gap:8px;padding:1rem 1.75rem;background:var(--gray-50);border-top:1px solid var(--gray-200);border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+.btn-sm{font-family:'Barlow',sans-serif;font-size:12px;font-weight:600;padding:9px 14px;border-radius:5px;cursor:pointer;border:1px solid var(--gray-200);background:#fff;color:var(--gray-600);transition:all .12s;text-transform:uppercase;letter-spacing:.04em}
+.btn-sm:hover{border-color:var(--black);color:var(--black)}
+.btn-sm.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-sm.primary:hover{background:var(--red-dark);border-color:var(--red-dark)}
+.powered{text-align:center;font-size:11px;color:var(--gray-400);margin-top:1.5rem;letter-spacing:.04em}
+.powered .red{color:var(--red);font-weight:600}
+.speed-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;background:var(--green-bg);color:var(--green);padding:4px 10px;border-radius:20px;font-weight:700;margin-left:10px;text-transform:uppercase;letter-spacing:.06em}
+.testing-badge{background:rgba(227,6,19,.06);border:1px dashed var(--red);border-radius:var(--radius);padding:.85rem 1rem;margin-top:1rem;font-size:12px;color:var(--black);line-height:1.6}
+.testing-badge .title{font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.04em;font-size:11px;margin-bottom:.3rem}
+@media (max-width:680px){
+  .form-grid{grid-template-columns:1fr}
+  .specs-grid{grid-template-columns:1fr 1fr}
+  .options-grid{grid-template-columns:1fr}
+}
+@media print{
+  header,.btn-configure,.result-actions,.tabs,.powered{display:none!important}
+  .tab-content{display:block!important;border:none!important;page-break-inside:avoid;margin-bottom:1rem}
+  .result-wrap.active{display:block}
+  body{background:#fff}
+  main{padding:0;max-width:100%}
+  .card,.result-header{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">
+    <span class="o-icon">O</span>
+    <span>ENERGY</span> <span class="red">valves</span>
+    <span class="sub">Configuratore Tecnico</span>
+  </div>
+  <div class="header-badge">⚡ Locale — Istantaneo</div>
+</header>
+
+<main>
+  <div class="page-title">Configurazione tecnica <span class="accent">prodotto</span> <span class="speed-badge">⚡ Risposta istantanea</span></div>
+  <div class="page-sub">Seleziona i parametri — il sistema seleziona il prodotto dal portafoglio Energy Valves e genera la documentazione tecnica completa.</div>
+
+  <div class="card">
+    <div class="card-title">Parametri applicazione</div>
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label>Famiglia prodotto</label>
+        <select id="famiglia" onchange="onFamigliaChange()">
+          <option value="">— Seleziona famiglia —</option>
+          <optgroup label="Ball Valves">
+            <option value="ball-trunnion">Ball Valve · Trunnion mounted</option>
+            <option value="ball-floating">Ball Valve · Floating</option>
+            <option value="ball-cryogenic">Ball Valve · Cryogenic (-196°C)</option>
+            <option value="ball-metal">Ball Valve · Metal-to-metal seat</option>
+            <option value="ball-dbb">Ball Valve · Double Block & Bleed</option>
+            <option value="ball-3way">Ball Valve · Three way</option>
+          </optgroup>
+          <optgroup label="Gate Valves">
+            <option value="gate-cast">Gate Valve · Cast steel</option>
+            <option value="gate-forged">Gate Valve · Forged steel</option>
+          </optgroup>
+          <optgroup label="Globe Valves">
+            <option value="globe-cast">Globe Valve · Cast steel</option>
+            <option value="globe-forged">Globe Valve · Forged steel</option>
+          </optgroup>
+          <optgroup label="Check Valves">
+            <option value="check-cast">Check Valve · Cast steel swing</option>
+            <option value="check-dual">Check Valve · Dual-plate</option>
+            <option value="check-forged">Check Valve · Forged steel</option>
+          </optgroup>
+          <optgroup label="Plug & Butterfly">
+            <option value="plug-sleeve">Plug Valve · Sleeve type</option>
+            <option value="plug-balanced">Plug Valve · Pressure balanced</option>
+            <option value="butterfly-3ecc">Butterfly · Triple eccentric</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Diametro nominale</label>
+        <select id="dn" onchange="configura()">
+          <option value="">— Seleziona —</option>
+          <option value="15">DN 15 / 1/2"</option>
+          <option value="20">DN 20 / 3/4"</option>
+          <option value="25">DN 25 / 1"</option>
+          <option value="40">DN 40 / 1-1/2"</option>
+          <option value="50">DN 50 / 2"</option>
+          <option value="65">DN 65 / 2-1/2"</option>
+          <option value="80">DN 80 / 3"</option>
+          <option value="100">DN 100 / 4"</option>
+          <option value="150">DN 150 / 6"</option>
+          <option value="200">DN 200 / 8"</option>
+          <option value="250">DN 250 / 10"</option>
+          <option value="300">DN 300 / 12"</option>
+          <option value="350">DN 350 / 14"</option>
+          <option value="400">DN 400 / 16"</option>
+          <option value="450">DN 450 / 18"</option>
+          <option value="500">DN 500 / 20"</option>
+          <option value="600">DN 600 / 24"</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Classe di pressione</label>
+        <select id="pressione" onchange="configura()">
+          <option value="">— Seleziona —</option>
+          <option value="150">ANSI 150 (PN 20)</option>
+          <option value="300">ANSI 300 (PN 50)</option>
+          <option value="600">ANSI 600 (PN 100)</option>
+          <option value="900">ANSI 900 (PN 150)</option>
+          <option value="1500">ANSI 1500 (PN 250)</option>
+          <option value="2500">ANSI 2500 (PN 420)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Materiale corpo</label>
+        <select id="materiale" onchange="configura()">
+          <option value="">— Seleziona —</option>
+          <option value="cs">Carbon Steel (A105 / A216 WCB / A350 LF2)</option>
+          <option value="ss">Stainless Steel (A182 F316L / A351 CF8M)</option>
+          <option value="lcb">Cryogenic CS (A352 LCB / LCC)</option>
+          <option value="duplex">Duplex (F51 / 2205)</option>
+          <option value="sduplex">Super Duplex (F55 / S32760)</option>
+          <option value="nichel">Lega di Nichel (Inconel / Monel / Hastelloy)</option>
+          <option value="titanio">Titanio (B381 F2)</option>
+          <option value="bronze">Bronzo (Marine service)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Temperatura</label>
+        <select id="temperatura" onchange="configura()">
+          <option value="">— Seleziona —</option>
+          <option value="std">Standard (-29°C / +150°C)</option>
+          <option value="lt">Bassa temperatura (-46°C)</option>
+          <option value="cryo">Criogenica (-101°C / -196°C)</option>
+          <option value="ht">Alta temperatura (+200°C / +400°C)</option>
+          <option value="hht">Altissima temperatura (>+500°C)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Connessione / End</label>
+        <select id="connessione" onchange="configura()">
+          <option value="">— Seleziona —</option>
+          <option value="rf">Flangiata RF (Raised Face)</option>
+          <option value="rtj">Flangiata RTJ (Ring Type Joint)</option>
+          <option value="bw">Butt Weld (a saldare)</option>
+          <option value="sw">Socket Weld</option>
+          <option value="npt">Filettata NPT</option>
+          <option value="hub">HUB ends (compatto)</option>
+          <option value="wafer">Wafer / Lug (butterfly)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Passaggio (per ball/gate)</label>
+        <select id="passaggio" onchange="configura()">
+          <option value="">— Seleziona —</option>
+          <option value="full">Full bore (passaggio totale)</option>
+          <option value="reduced">Reduced bore (passaggio ridotto)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Configurazione seat (per ball)</label>
+        <select id="seat" onchange="configura()">
+          <option value="">— Standard / non applicabile —</option>
+          <option value="spe-spe">SPE × SPE (bi-direzionale auto-relieving)</option>
+          <option value="dpe-dpe">DPE × DPE (DIB-1 — bi-direzionale)</option>
+          <option value="dpe-spe">DPE × SPE (DIB-2)</option>
+          <option value="metal">Metal seat (TCC / CCC / Stellite)</option>
+          <option value="soft-peek">Soft seat PEEK</option>
+          <option value="soft-devlon">Soft seat Devlon</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Azionamento</label>
+        <select id="azionamento" onchange="configura()">
+          <option value="">— Seleziona —</option>
+          <option value="lever">Manuale (leva)</option>
+          <option value="gear">Riduttore manuale (gear)</option>
+          <option value="handwheel">Volantino (gate/globe)</option>
+          <option value="pneumatic">Attuatore pneumatico (R&P / Scotch Yoke)</option>
+          <option value="electric">Attuatore elettrico</option>
+          <option value="hydraulic">Attuatore idraulico</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label>Certificazioni / opzioni richieste</label>
+        <div class="checkbox-group">
+          <label class="cb-item"><input type="checkbox" name="cert" value="firesafe" onchange="configura()"><span>Fire Safe (API 6FA / 607)</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="atex" onchange="configura()"><span>ATEX 94/9/EC</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="sil" onchange="configura()"><span>SIL (IEC 61508)</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="taluft" onchange="configura()"><span>TA-Luft / FE ISO 15848</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="nace" onchange="configura()"><span>NACE MR0175 (H₂S)</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="eac" onchange="configura()"><span>EAC (TR CU)</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="ped" onchange="configura()"><span>PED 2014/68/UE</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="api6d" onchange="configura()"><span>API 6D Monogram</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="cryotest" onchange="configura()"><span>Cryogenic test in-house</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="hj" onchange="configura()"><span>Heating Jacket</span></label>
+          <label class="cb-item"><input type="checkbox" name="cert" value="enp" onchange="configura()"><span>ENP trim coating</span></label>
+        </div>
+      </div>
+    </div>
+    <button class="btn-configure" onclick="configura()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Configura prodotto
+    </button>
+  </div>
+
+  <div class="result-wrap" id="resultWrap">
+    <div class="result-header">
+      <div>
+        <div class="result-article" id="rArticle"></div>
+        <div class="result-name" id="rName"></div>
+        <div class="result-sub" id="rSub"></div>
+      </div>
+      <div class="result-conf">
+        <div class="conf-label">Affidabilità</div>
+        <div class="conf-val" id="rConf">Alta</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('tecnica',this)">🔧 Tecnica</div>
+      <div class="tab" onclick="showTab('certificati',this)">📋 Certificati</div>
+      <div class="tab" onclick="showTab('itp',this)">📄 ITP / FAT</div>
+      <div class="tab" onclick="showTab('disegno',this)">📐 Disegno / Quote</div>
+      <div class="tab" onclick="showTab('opzioni',this)">⚙️ Opzioni</div>
+      <div class="tab" onclick="showTab('testing',this)">🔬 In-house Testing</div>
+    </div>
+
+    <div class="tab-content active" id="tab-tecnica">
+      <div class="section-label" style="margin-bottom:1rem">Motivazione della selezione</div>
+      <div class="result-text" id="rMotivazione" style="margin-bottom:1.5rem"></div>
+      <div class="section-label">Specifiche tecniche</div>
+      <div class="specs-grid" id="rSpecs"></div>
+      <div class="section-label" style="margin-top:1rem">Norme di progetto</div>
+      <div class="tags-list" id="rNorme"></div>
+      <div id="rWarn"></div>
+    </div>
+
+    <div class="tab-content" id="tab-certificati">
+      <div class="section-label" style="margin-bottom:1rem">Certificazioni applicabili</div>
+      <table class="cert-table">
+        <thead><tr><th>Certificazione</th><th>Norma</th><th>Stato</th><th>Note</th></tr></thead>
+        <tbody id="certBody"></tbody>
+      </table>
+      <div style="margin-top:1.25rem">
+        <div class="section-label">Test e collaudi</div>
+        <div class="tags-list" id="rTests"></div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-itp">
+      <div id="itpContent"></div>
+      <div style="margin-top:1rem;padding:10px 14px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);font-size:11px;color:var(--gray-600)">
+        <strong>Legenda:</strong> &nbsp;
+        <span class="w-badge w-h">H</span> Hold Point — blocco obbligatorio &nbsp;&nbsp;
+        <span class="w-badge w-w">W</span> Witness — presenza richiesta &nbsp;&nbsp;
+        <span class="w-badge w-r">R</span> Review — revisione documenti
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-disegno">
+      <div class="drawing-title" id="drawTitle"></div>
+      <div class="drawing-box" id="drawingBox"></div>
+      <div style="margin-top:1rem;padding:10px 14px;background:var(--amber-bg);border:1px solid rgba(146,87,10,.2);border-radius:var(--radius);font-size:11px;color:var(--amber)">
+        ⚠ Quote indicative secondo ASME B16.10 / B16.5 / API 6D. Valori definitivi soggetti a conferma Energy Valves su disegno costruttivo specifico ordine.
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-opzioni">
+      <div class="section-label" style="margin-bottom:1rem">Opzioni disponibili</div>
+      <div class="options-grid" id="optionsGrid"></div>
+    </div>
+
+    <div class="tab-content" id="tab-testing">
+      <div class="section-label" style="margin-bottom:1rem">Capacità di test in-house — Energy Valves</div>
+      <div id="testingContent"></div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-sm primary" id="printBtn">📄 Stampa / PDF</button>
+      <button class="btn-sm" onclick="resetForm()">↩ Nuova configurazione</button>
+    </div>
+  </div>
+
+  <div class="powered">Energy Valves S.r.l. · Configuratore tecnico locale · powered by <span class="red">NH Tech Solutions</span></div>
+</main>
+
+<script>
+// ============================================================
+// LIBRERIA PRODOTTI ENERGY VALVES — dati strutturati
+// ============================================================
+const PRODOTTI = {
+  // BALL VALVES
+  'ball-trunnion':   { fam:'Ball', code:'TBV-T',     nome:'Trunnion Mounted Ball Valve',         sub:'Sfera su perni · Side/Top entry · Pipeline & high-pressure', dnMin:50, dnMax:600, ansiMin:150, ansiMax:2500, design:'API 6D · ISO 17292 · ASME B16.34' },
+  'ball-floating':   { fam:'Ball', code:'FBV',       nome:'Floating Ball Valve',                 sub:'Sfera flottante · 2 o 3 pcs bolted · General service',         dnMin:15, dnMax:200, ansiMin:150, ansiMax:2500, design:'API 6D · ISO 17292 · ASME B16.34' },
+  'ball-cryogenic':  { fam:'Ball', code:'CRY-BV',    nome:'Cryogenic Ball Valve',                'sub':'Bonnet esteso · Test -196°C · LNG / O₂ / N₂ liquidi',          dnMin:15, dnMax:600, ansiMin:150, ansiMax:2500, design:'BS 6364 · ISO 17292 · ASME B16.34' },
+  'ball-metal':      { fam:'Ball', code:'MTM-BV',    nome:'Metal-to-Metal Seated Ball Valve',    sub:'Sedi TCC/CCC/Stellite · Servizi abrasivi e alta temperatura',  dnMin:15, dnMax:600, ansiMin:150, ansiMax:2500, design:'API 6D · ISO 17292 · ASME VIII div.2' },
+  'ball-dbb':        { fam:'Ball', code:'DBB-MV',    nome:'Modular Double Block & Bleed',        sub:'Doppia sfera + needle valve · Riduzione spazio e leak point',  dnMin:15, dnMax:600, ansiMin:150, ansiMax:2500, design:'API 6D · ISO 17292 · EEMUA 182' },
+  'ball-3way':       { fam:'Ball', code:'3W-BV',     nome:'Three / Four Way Ball Valve',         sub:'L-port / T-port / X-port · Deviazione e miscelazione',         dnMin:15, dnMax:300, ansiMin:150, ansiMax:1500, design:'API 6D · ISO 17292 · ASME B16.34' },
+
+  // GATE VALVES
+  'gate-cast':       { fam:'Gate', code:'GTV-C',     nome:'Cast Steel Gate Valve',               sub:'Full bore · OS&Y · Bolted bonnet · API 600',                    dnMin:50, dnMax:900, ansiMin:150, ansiMax:2500, design:'API 600 · ASME B16.34 · BS 1414' },
+  'gate-forged':     { fam:'Gate', code:'GTV-F',     nome:'Forged Steel Gate Valve',             sub:'API 602 · OS&Y · Compact design · Servizi small bore',          dnMin:10, dnMax:50,  ansiMin:150, ansiMax:1500, design:'API 602 · ASME B16.34' },
+
+  // GLOBE VALVES
+  'globe-cast':      { fam:'Globe', code:'GBV-C',    nome:'Cast Steel Globe Valve',              sub:'Straight pattern · OS&Y · Plug or ball type disc',              dnMin:50, dnMax:600, ansiMin:150, ansiMax:2500, design:'BS 1873 · ASME B16.34' },
+  'globe-forged':    { fam:'Globe', code:'GBV-F',    nome:'Forged Steel Globe Valve',            sub:'API 602 · OS&Y · Compact design',                                dnMin:10, dnMax:50,  ansiMin:150, ansiMax:1500, design:'API 602 · ASME B16.34' },
+
+  // CHECK VALVES
+  'check-cast':      { fam:'Check', code:'CKV-C',    nome:'Cast Steel Swing Check Valve',         sub:'Bolted cover · Anti-rotation disc · Horizontal/vertical',       dnMin:50, dnMax:900, ansiMin:150, ansiMax:2500, design:'BS 1868 · API 6D · ASME B16.34' },
+  'check-dual':      { fam:'Check', code:'CKV-D',    nome:'Dual-Plate Check Valve',              sub:'Wafer/Lug · Compatto · Apertura rapida · Anti water-hammer',    dnMin:50, dnMax:600, ansiMin:150, ansiMax:900,  design:'API 594 · ASME B16.34' },
+  'check-forged':    { fam:'Check', code:'CKV-F',    nome:'Forged Steel Check Valve',            sub:'API 602 · Lift or swing type · Compact small-bore',             dnMin:10, dnMax:50,  ansiMin:150, ansiMax:1500, design:'API 602 · ASME B16.34' },
+
+  // PLUG & BUTTERFLY
+  'plug-sleeve':     { fam:'Plug', code:'PLV-S',     nome:'Sleeve Type Plug Valve',              sub:'PTFE sleeved · Tapered plug · Non-lubricated',                  dnMin:15, dnMax:300, ansiMin:150, ansiMax:300,  design:'API 599 · API 6D · ASME B16.34' },
+  'plug-balanced':   { fam:'Plug', code:'PLV-B',     nome:'Pressure Balanced Plug Valve',        sub:'API 599 · -29°C/+121°C · Hydrocarbons & process',               dnMin:50, dnMax:600, ansiMin:150, ansiMax:1500, design:'API 599 · API 6D · ASME B16.34' },
+  'butterfly-3ecc':  { fam:'Butterfly', code:'BFL-3E', nome:'Triple Eccentric Butterfly Valve',  sub:'Metal-to-metal seat · Wafer/Lug/Flange · Long-life · Fire safe', dnMin:50, dnMax:1200, ansiMin:150, ansiMax:600, design:'API 609 · ASME B16.34' }
+};
+
+// ============================================================
+// DIMENSIONI — face-to-face indicative ASME B16.10 (mm)
+// Format: [DN][ANSI] = { L:face-to-face, H:height, D:flange OD, W:weight kg }
+// ============================================================
+const DIMENSIONI = {
+  // Ball trunnion (estratti da catalogo Energy Trunnion)
+  'ball-trunnion': {
+    50:  { 150:{L:178,H:175,D:152,W:18}, 300:{L:216,H:175,D:165,W:23}, 600:{L:292,H:175,D:165,W:28}, 900:{L:368,H:175,D:178,W:36}, 1500:{L:368,H:175,D:203,W:42}, 2500:{L:451,H:175,D:235,W:55} },
+    80:  { 150:{L:203,H:222,D:190,W:35}, 300:{L:283,H:222,D:210,W:48}, 600:{L:356,H:222,D:210,W:62}, 900:{L:381,H:225,D:240,W:75}, 1500:{L:470,H:240,D:265,W:90}, 2500:{L:578,H:265,D:305,W:130} },
+    100: { 150:{L:229,H:260,D:229,W:55}, 300:{L:305,H:260,D:254,W:78}, 600:{L:432,H:260,D:273,W:105}, 900:{L:457,H:265,D:290,W:135}, 1500:{L:546,H:280,D:311,W:185}, 2500:{L:673,H:305,D:355,W:280} },
+    150: { 150:{L:267,H:330,D:279,W:90}, 300:{L:403,H:330,D:318,W:135}, 600:{L:559,H:330,D:356,W:225}, 900:{L:610,H:345,D:380,W:315}, 1500:{L:705,H:370,D:400,W:430}, 2500:{L:914,H:415,D:485,W:680} },
+    200: { 150:{L:292,H:405,D:343,W:155}, 300:{L:419,H:405,D:381,W:225}, 600:{L:660,H:405,D:419,W:380}, 900:{L:737,H:425,D:470,W:520}, 1500:{L:832,H:455,D:495,W:725}, 2500:{L:1022,H:510,D:550,W:1130} },
+    250: { 150:{L:330,H:480,D:406,W:235}, 300:{L:457,H:480,D:445,W:340}, 600:{L:787,H:480,D:508,W:570}, 900:{L:838,H:500,D:540,W:780}, 1500:{L:991,H:530,D:585,W:1080}, 2500:{L:1270,H:610,D:670,W:1840} },
+    300: { 150:{L:356,H:560,D:483,W:325}, 300:{L:502,H:560,D:521,W:475}, 600:{L:838,H:560,D:559,W:790}, 900:{L:965,H:580,D:610,W:1095}, 1500:{L:1130,H:625,D:675,W:1605}, 2500:{L:1422,H:710,D:780,W:2580} },
+    350: { 150:{L:381,H:620,D:533,W:430}, 300:{L:559,H:620,D:584,W:625}, 600:{L:889,H:620,D:603,W:1030}, 900:{L:1029,H:660,D:640,W:1430}, 1500:{L:1257,H:700,D:705,W:2080} },
+    400: { 150:{L:406,H:680,D:597,W:545}, 300:{L:635,H:680,D:648,W:790}, 600:{L:991,H:680,D:686,W:1295}, 900:{L:1130,H:720,D:705,W:1810}, 1500:{L:1384,H:790,D:775,W:2780} },
+    500: { 150:{L:457,H:780,D:699,W:780}, 300:{L:762,H:780,D:775,W:1140}, 600:{L:1194,H:780,D:851,W:1900}, 900:{L:1219,H:820,D:855,W:2470} },
+    600: { 150:{L:508,H:910,D:813,W:1080}, 300:{L:864,H:910,D:914,W:1620}, 600:{L:1397,H:910,D:990,W:2680}, 900:{L:1397,H:950,D:1040,W:3380} }
+  },
+  // Ball floating
+  'ball-floating': {
+    15: { 150:{L:108,H:130,D:89,W:3}, 300:{L:140,H:130,D:95,W:4}, 600:{L:165,H:130,D:95,W:5}, 900:{L:216,H:135,D:120,W:7}, 1500:{L:216,H:135,D:120,W:8}, 2500:{L:264,H:140,D:135,W:9} },
+    20: { 150:{L:117,H:135,D:98,W:4}, 300:{L:152,H:135,D:117,W:5}, 600:{L:190,H:135,D:117,W:6}, 900:{L:229,H:140,D:130,W:9}, 1500:{L:229,H:140,D:130,W:10}, 2500:{L:273,H:145,D:140,W:11} },
+    25: { 150:{L:127,H:145,D:108,W:5}, 300:{L:165,H:145,D:124,W:7}, 600:{L:216,H:145,D:124,W:8}, 900:{L:254,H:155,D:150,W:14}, 1500:{L:254,H:155,D:150,W:18}, 2500:{L:308,H:160,D:160,W:20} },
+    40: { 150:{L:165,H:165,D:127,W:9}, 300:{L:190,H:165,D:155,W:13}, 600:{L:241,H:165,D:155,W:16}, 900:{L:305,H:180,D:180,W:27}, 1500:{L:305,H:180,D:180,W:30}, 2500:{L:384,H:200,D:205,W:42} },
+    50: { 150:{L:178,H:178,D:152,W:12}, 300:{L:216,H:178,D:165,W:19}, 600:{L:292,H:178,D:165,W:23}, 900:{L:368,H:200,D:215,W:36}, 1500:{L:368,H:200,D:215,W:42}, 2500:{L:451,H:230,D:235,W:55} },
+    80: { 150:{L:203,H:222,D:190,W:35}, 300:{L:283,H:222,D:210,W:48}, 600:{L:356,H:222,D:210,W:62}, 900:{L:381,H:240,D:240,W:75}, 1500:{L:470,H:260,D:265,W:90}, 2500:{L:578,H:285,D:305,W:130} },
+    100: { 150:{L:229,H:260,D:229,W:55}, 300:{L:305,H:260,D:254,W:78}, 600:{L:432,H:260,D:273,W:105}, 900:{L:457,H:280,D:290,W:135}, 1500:{L:546,H:300,D:311,W:185}, 2500:{L:673,H:325,D:355,W:280} },
+    150: { 150:{L:267,H:330,D:279,W:90}, 300:{L:403,H:330,D:318,W:135}, 600:{L:559,H:330,D:356,W:225} },
+    200: { 150:{L:292,H:405,D:343,W:155}, 300:{L:419,H:405,D:381,W:225}, 600:{L:660,H:405,D:419,W:380} }
+  },
+  // Gate cast (estratti API 600 / ASME B16.10)
+  'gate-cast': {
+    50:  { 150:{L:178,H:355,D:152,W:20}, 300:{L:216,H:364,D:165,W:26}, 600:{L:292,H:380,D:165,W:37}, 900:{L:368,H:430,D:215,W:70}, 1500:{L:368,H:430,D:215,W:70}, 2500:{L:451,H:490,D:235,W:100} },
+    80:  { 150:{L:203,H:430,D:190,W:32}, 300:{L:283,H:445,D:210,W:55}, 600:{L:356,H:500,D:210,W:82}, 900:{L:381,H:505,D:240,W:140}, 1500:{L:470,H:540,D:265,W:175}, 2500:{L:578,H:630,D:305,W:245} },
+    100: { 150:{L:229,H:495,D:229,W:45}, 300:{L:305,H:520,D:254,W:67}, 600:{L:432,H:575,D:273,W:142}, 900:{L:457,H:575,D:290,W:178}, 1500:{L:546,H:650,D:311,W:270}, 2500:{L:673,H:725,D:355,W:390} },
+    150: { 150:{L:267,H:620,D:279,W:75}, 300:{L:403,H:649,D:318,W:147}, 600:{L:559,H:683,D:356,W:245}, 900:{L:610,H:795,D:380,W:358}, 1500:{L:705,H:835,D:400,W:520}, 2500:{L:914,H:1040,D:485,W:780} },
+    200: { 150:{L:292,H:775,D:343,W:120}, 300:{L:419,H:798,D:381,W:228}, 600:{L:660,H:855,D:419,W:423}, 900:{L:737,H:1005,D:470,W:550}, 1500:{L:832,H:925,D:495,W:820}, 2500:{L:1022,H:1150,D:550,W:1260} },
+    250: { 150:{L:330,H:935,D:406,W:180}, 300:{L:457,H:1000,D:445,W:332}, 600:{L:787,H:1130,D:508,W:682}, 900:{L:838,H:1300,D:540,W:1000}, 1500:{L:991,H:1525,D:585,W:1560}, 2500:{L:1270,H:1400,D:670,W:2380} },
+    300: { 150:{L:356,H:1110,D:483,W:265}, 300:{L:502,H:1129,D:521,W:512}, 600:{L:838,H:1270,D:559,W:932}, 900:{L:965,H:1600,D:610,W:1215}, 1500:{L:1130,H:1905,D:675,W:1900}, 2500:{L:1422,H:1660,D:780,W:2440} },
+    350: { 150:{L:381,H:1250,D:533,W:365}, 300:{L:559,H:1195,D:584,W:715}, 600:{L:889,H:1365,D:603,W:1177}, 900:{L:1029,H:1750,D:640,W:1600}, 1500:{L:1257,H:2050,D:705,W:2380} },
+    400: { 150:{L:406,H:1420,D:597,W:485}, 300:{L:635,H:1185,D:648,W:1000}, 600:{L:991,H:1500,D:686,W:1513}, 900:{L:1130,H:1900,D:705,W:2150}, 1500:{L:1384,H:2380,D:775,W:3300} },
+    450: { 150:{L:432,H:1500,D:635,W:600}, 300:{L:711,H:1300,D:711,W:1330}, 600:{L:1092,H:1750,D:743,W:1880}, 900:{L:1219,H:2020,D:780,W:2435} },
+    500: { 150:{L:457,H:1700,D:699,W:730}, 300:{L:762,H:1500,D:775,W:1480}, 600:{L:1194,H:1900,D:813,W:2300}, 900:{L:1321,H:2172,D:855,W:2640} },
+    600: { 150:{L:508,H:1900,D:813,W:1100}, 300:{L:864,H:1700,D:914,W:1830}, 600:{L:1397,H:2030,D:990,W:3000}, 900:{L:1549,H:2650,D:1040,W:3650} }
+  },
+  // Gate forged
+  'gate-forged': {
+    10: { 150:{L:79,H:151,D:100,W:4.5},  300:{L:102,H:151,D:124,W:5}, 600:{L:152,H:151,D:140,W:5.5}, 900:{L:95,H:169,D:100,W:2.5}, 1500:{L:95,H:169,D:100,W:2.5} },
+    15: { 150:{L:79,H:151,D:100,W:5},    300:{L:108,H:151,D:124,W:5.5}, 600:{L:152,H:151,D:140,W:6}, 900:{L:111,H:197,D:125,W:4.3}, 1500:{L:111,H:197,D:125,W:4.3} },
+    20: { 150:{L:92,H:158,D:100,W:8.2},  300:{L:117,H:158,D:124,W:9},   600:{L:178,H:158,D:140,W:10},  900:{L:111,H:197,D:125,W:4.2}, 1500:{L:111,H:197,D:125,W:4.2} },
+    25: { 150:{L:111,H:185,D:125,W:6.6}, 300:{L:127,H:185,D:124,W:9.5}, 600:{L:216,H:185,D:140,W:11},  900:{L:120,H:236,D:160,W:6.6}, 1500:{L:120,H:236,D:160,W:6.6} },
+    40: { 150:{L:120,H:243,D:180,W:20},  300:{L:165,H:243,D:155,W:22},  600:{L:216,H:243,D:155,W:23},  900:{L:140,H:283,D:180,W:12.5}, 1500:{L:140,H:283,D:180,W:12.5} },
+    50: { 150:{L:140,H:279,D:200,W:28},  300:{L:178,H:279,D:165,W:32},  600:{L:292,H:279,D:165,W:35},  900:{L:178,H:330,D:200,W:17.2}, 1500:{L:178,H:330,D:200,W:17.2} }
+  },
+  // Globe cast
+  'globe-cast': {
+    50:  { 150:{L:203,H:328,D:152,W:18}, 300:{L:267,H:346,D:165,W:29}, 600:{L:292,H:360,D:165,W:35}, 900:{L:368,H:480,D:215,W:55},  1500:{L:368,H:505,D:215,W:117}, 2500:{L:451,H:495,D:235,W:117} },
+    80:  { 150:{L:241,H:373,D:190,W:43}, 300:{L:318,H:403,D:210,W:59}, 600:{L:356,H:465,D:210,W:66}, 900:{L:381,H:564,D:240,W:113}, 1500:{L:470,H:630,D:265,W:175}, 2500:{L:578,H:603,D:305,W:195} },
+    100: { 150:{L:292,H:400,D:229,W:54}, 300:{L:356,H:474,D:254,W:87}, 600:{L:432,H:545,D:273,W:117}, 900:{L:457,H:685,D:290,W:179}, 1500:{L:546,H:808,D:311,W:336}, 2500:{L:673,H:685,D:355,W:260} },
+    150: { 150:{L:406,H:528,D:279,W:95}, 300:{L:444,H:635,D:318,W:162}, 600:{L:559,H:765,D:356,W:263}, 900:{L:610,H:950,D:380,W:429}, 1500:{L:705,H:930,D:400,W:966} },
+    200: { 150:{L:495,H:680,D:343,W:160}, 300:{L:559,H:870,D:381,W:281}, 600:{L:660,H:930,D:419,W:469}, 900:{L:737,H:1050,D:470,W:815} },
+    250: { 150:{L:622,H:775,D:406,W:299}, 300:{L:622,H:950,D:445,W:355}, 600:{L:787,H:1120,D:508,W:705} },
+    300: { 150:{L:698,H:880,D:483,W:373}, 300:{L:711,H:1030,D:521,W:575}, 600:{L:838,H:1250,D:559,W:1219} }
+  },
+  // Globe forged (small bore A105)
+  'globe-forged': {
+    10: { 150:{L:79,H:164,D:100,W:3.8},  300:{L:102,H:164,D:124,W:4.2}, 600:{L:152,H:164,D:140,W:4.5}, 900:{L:92,H:171,D:100,W:2.2}, 1500:{L:92,H:171,D:100,W:2.2} },
+    15: { 150:{L:79,H:164,D:100,W:5.6},  300:{L:108,H:164,D:124,W:6}, 600:{L:152,H:164,D:140,W:6.4},   900:{L:111,H:207,D:125,W:3.7}, 1500:{L:111,H:207,D:125,W:3.7} },
+    20: { 150:{L:92,H:164,D:100,W:7.8},  300:{L:117,H:164,D:124,W:8.5}, 600:{L:178,H:164,D:140,W:9.2}, 900:{L:111,H:207,D:125,W:3.3}, 1500:{L:111,H:207,D:125,W:3.3} },
+    25: { 150:{L:111,H:185,D:125,W:12.5}, 300:{L:127,H:185,D:124,W:13.2}, 600:{L:203,H:185,D:140,W:17.5}, 900:{L:120,H:240,D:160,W:6.8}, 1500:{L:120,H:240,D:160,W:6.8} },
+    40: { 150:{L:152,H:243,D:180,W:23.5}, 300:{L:165,H:243,D:155,W:24.5}, 600:{L:229,H:243,D:155,W:25.5}, 900:{L:172,H:283,D:180,W:11.6}, 1500:{L:172,H:283,D:180,W:11.6} },
+    50: { 150:{L:172,H:279,D:200,W:38.8}, 300:{L:203,H:279,D:165,W:42}, 600:{L:267,H:279,D:165,W:48}, 900:{L:210,H:330,D:200,W:15}, 1500:{L:210,H:330,D:200,W:15} }
+  },
+  // Check cast (swing)
+  'check-cast': {
+    50:  { 150:{L:203,H:138,D:152,W:12}, 300:{L:267,H:150,D:165,W:18}, 600:{L:292,H:170,D:165,W:28}, 900:{L:368,H:183,D:215,W:72}, 1500:{L:368,H:265,D:215,W:72} },
+    80:  { 150:{L:241,H:172,D:190,W:24}, 300:{L:318,H:223,D:210,W:41}, 600:{L:356,H:225,D:210,W:48}, 900:{L:381,H:280,D:240,W:90}, 1500:{L:470,H:303,D:265,W:140} },
+    100: { 150:{L:292,H:245,D:229,W:37}, 300:{L:356,H:255,D:254,W:57}, 600:{L:432,H:275,D:273,W:88}, 900:{L:457,H:315,D:290,W:127}, 1500:{L:546,H:340,D:311,W:205} },
+    150: { 150:{L:356,H:280,D:279,W:61}, 300:{L:444,H:310,D:318,W:120}, 600:{L:559,H:385,D:356,W:181}, 900:{L:610,H:390,D:380,W:260}, 1500:{L:705,H:430,D:400,W:450} },
+    200: { 150:{L:495,H:347,D:343,W:115}, 300:{L:533,H:355,D:381,W:194}, 600:{L:660,H:445,D:419,W:357}, 900:{L:737,H:460,D:470,W:410} },
+    250: { 150:{L:622,H:390,D:406,W:180}, 300:{L:622,H:445,D:445,W:280}, 600:{L:787,H:500,D:508,W:500}, 900:{L:838,H:540,D:540,W:754} },
+    300: { 150:{L:698,H:435,D:483,W:300}, 300:{L:711,H:485,D:521,W:450}, 600:{L:838,H:570,D:559,W:650}, 900:{L:965,H:605,D:610,W:1140} }
+  },
+  // Check dual-plate
+  'check-dual': {
+    50:  { 150:{L:60,H:103,D:152,W:2}, 300:{L:60,H:110,D:165,W:3}, 600:{L:60,H:110,D:165,W:4} },
+    80:  { 150:{L:73,H:135,D:190,W:4}, 300:{L:73,H:135,D:210,W:6}, 600:{L:73,H:147,D:210,W:8} },
+    100: { 150:{L:73,H:173,D:229,W:6}, 300:{L:73,H:179,D:254,W:8}, 600:{L:79,H:191,D:273,W:11} },
+    150: { 150:{L:98,H:220,D:279,W:13}, 300:{L:98,H:249,D:318,W:18}, 600:{L:136,H:264,D:356,W:26} },
+    200: { 150:{L:127,H:277,D:343,W:25}, 300:{L:127,H:305,D:381,W:31}, 600:{L:165,H:318,D:419,W:55} },
+    250: { 150:{L:146,H:337,D:406,W:39}, 300:{L:146,H:359,D:445,W:51}, 600:{L:213,H:398,D:508,W:95} },
+    300: { 150:{L:181,H:407,D:483,W:54}, 300:{L:181,H:420,D:521,W:77}, 600:{L:229,H:455,D:559,W:140} }
+  },
+  // Plug sleeve
+  'plug-sleeve': {
+    50:  { 150:{L:178,H:150,D:152,W:17}, 300:{L:216,H:150,D:165,W:20} },
+    80:  { 150:{L:203,H:180,D:190,W:25}, 300:{L:283,H:180,D:210,W:40} },
+    100: { 150:{L:229,H:285,D:229,W:40}, 300:{L:305,H:285,D:254,W:55} },
+    150: { 150:{L:267,H:380,D:279,W:70}, 300:{L:403,H:380,D:318,W:135} },
+    200: { 150:{L:292,H:520,D:343,W:135}, 300:{L:419,H:520,D:381,W:220} },
+    300: { 150:{L:356,H:680,D:483,W:300}, 300:{L:502,H:680,D:521,W:380} }
+  },
+  // Plug pressure balanced
+  'plug-balanced': {
+    50:  { 150:{L:178,H:175,D:152,W:25}, 300:{L:216,H:184,D:165,W:33}, 600:{L:292,H:194,D:165,W:50}, 900:{L:368,H:215,D:215,W:50}, 1500:{L:368,H:215,D:215,W:50} },
+    80:  { 150:{L:203,H:190,D:190,W:31}, 300:{L:283,H:195,D:210,W:48}, 600:{L:356,H:250,D:210,W:80}, 900:{L:470,H:250,D:265,W:88}, 1500:{L:470,H:250,D:265,W:88} },
+    100: { 150:{L:229,H:214,D:229,W:50}, 300:{L:305,H:265,D:254,W:78}, 600:{L:432,H:300,D:273,W:116}, 900:{L:546,H:300,D:311,W:185}, 1500:{L:546,H:300,D:311,W:185} },
+    150: { 150:{L:267,H:307,D:279,W:93}, 300:{L:403,H:307,D:318,W:144}, 600:{L:559,H:340,D:356,W:194}, 900:{L:705,H:390,D:400,W:325}, 1500:{L:705,H:390,D:400,W:325} },
+    200: { 150:{L:292,H:370,D:343,W:201}, 300:{L:419,H:370,D:381,W:280}, 600:{L:660,H:405,D:419,W:380}, 900:{L:832,H:415,D:495,W:520}, 1500:{L:832,H:415,D:495,W:520} },
+    300: { 150:{L:356,H:490,D:483,W:303}, 300:{L:502,H:500,D:521,W:408}, 600:{L:838,H:580,D:559,W:680}, 900:{L:1130,H:540,D:675,W:1450}, 1500:{L:1130,H:540,D:675,W:1450} }
+  },
+  // Butterfly triple eccentric
+  'butterfly-3ecc': {
+    50:  { 150:{L:43,H:225,D:152,W:10}, 300:{L:51,H:392,D:165,W:55}, 600:{L:73,H:300,D:165,W:42} },
+    80:  { 150:{L:48,H:255,D:190,W:12}, 300:{L:48,H:265,D:210,W:15}, 600:{L:54,H:305,D:210,W:38} },
+    100: { 150:{L:54,H:285,D:229,W:16}, 300:{L:54,H:290,D:254,W:19}, 600:{L:60,H:335,D:273,W:58} },
+    150: { 150:{L:57,H:332,D:279,W:35}, 300:{L:59,H:355,D:318,W:35}, 600:{L:78,H:415,D:356,W:118} },
+    200: { 150:{L:64,H:386,D:343,W:36}, 300:{L:73,H:418,D:381,W:42}, 600:{L:102,H:490,D:419,W:154} },
+    250: { 150:{L:71,H:427,D:406,W:60}, 300:{L:83,H:456,D:445,W:65}, 600:{L:117,H:580,D:508,W:232} },
+    300: { 150:{L:81,H:498,D:483,W:80}, 300:{L:92,H:498,D:521,W:88}, 600:{L:127,H:610,D:559,W:265} },
+    350: { 150:{L:92,H:510,D:533,W:120}, 300:{L:117,H:547,D:584,W:144} },
+    400: { 150:{L:102,H:540,D:597,W:178}, 300:{L:114,H:610,D:648,W:207} },
+    450: { 150:{L:114,H:585,D:635,W:200}, 300:{L:149,H:651,D:711,W:230} },
+    500: { 150:{L:127,H:642,D:699,W:270}, 300:{L:181,H:704,D:775,W:330} },
+    600: { 150:{L:154,H:693,D:813,W:420}, 300:{L:235,H:780,D:914,W:570} }
+  }
+};
+
+// ============================================================
+// MATERIALI
+// ============================================================
+const MATERIALI = {
+  cs:      { nome:'Carbon Steel', body:'A105 / A216-WCB / A350-LF2', trim:'A182-F6a / A276-410', note:'Servizi Oil & Gas standard, applicazioni industriali' },
+  ss:      { nome:'Stainless Steel 316/316L', body:'A182-F316L / A351-CF8M', trim:'A182-F316 / A479-316L', note:'Chimico, farmaceutico, food, marine moderato' },
+  lcb:     { nome:'Cryogenic Carbon Steel', body:'A352-LCB / LCC', trim:'A350-LF2 / A182-F6a', note:'Bassa temperatura fino a -46°C, charpy impact tested' },
+  duplex:  { nome:'Duplex 2205', body:'A182-F51', trim:'A182-F51', note:'Alta corrosione + H₂S moderato, offshore' },
+  sduplex: { nome:'Super Duplex F55', body:'A182-F55 (S32760)', trim:'F55', note:'Offshore alta salinità, sour service severo' },
+  nichel:  { nome:'Lega Nichel', body:'B564 N06625 (Inconel) / N04400 (Monel)', trim:'Nickel alloy', note:'Servizi altamente corrosivi, alta T° corrosiva' },
+  titanio: { nome:'Titanio Gr.2', body:'B381-F2', trim:'Titanio', note:'Servizi acidi, marine severo, cloruri' },
+  bronze:  { nome:'Bronzo', body:'B62 / B584 C95800', trim:'Bronze', note:'Marine, acqua di mare, scambiatori' }
+};
+
+// ============================================================
+// TEMPERATURE
+// ============================================================
+const TEMPERATURE = {
+  std:  { nome:'Standard', range:'-29°C / +150°C', note:'Sedi soft seat (PTFE/RPTFE/PEEK), guarnizioni Viton/EPDM', ext:'' },
+  lt:   { nome:'Bassa temperatura', range:'fino a -46°C', note:'Body charpy impact tested, sedi PTFE rinforzato', ext:'Extended bonnet raccomandato per ball/gate' },
+  cryo: { nome:'Criogenica', range:'fino a -196°C (LNG / O₂ / N₂ liquidi)', note:'Sedi PCTFE/Devlon, lip-seal, materiali A352-LCB o stainless', ext:'Extended bonnet OBBLIGATORIO + test cryogenico in-house' },
+  ht:   { nome:'Alta temperatura', range:'fino a +400°C', note:'Sedi grafite o metalliche TCC/CCC, stem packing graphite + Inconel reinforced', ext:'Camicia isolante consigliata su servizi continui' },
+  hht:  { nome:'Altissima temperatura', range:'oltre +500°C', note:'Sedi metalliche obbligatorie (TCC/CCC/Stellite), guarnizioni grafite, no elastomeri', ext:'Extended bonnet obbligatorio + verifica creep su materiali' }
+};
+
+// ============================================================
+// SEAT CONFIGURATIONS (per ball valves)
+// ============================================================
+const SEAT_CONFIG = {
+  'spe-spe':    { nome:'SPE × SPE', desc:'Single Piston Effect bidirezionale, auto-relieving cavità', note:'Standard ball valve, rilascio automatico sovrappressione cavità' },
+  'dpe-dpe':    { nome:'DPE × DPE (DIB-1)', desc:'Double Piston Effect bidirezionale', note:'Double Isolation and Bleed, richiede self-relief valve esterna' },
+  'dpe-spe':    { nome:'DPE × SPE (DIB-2)', desc:'Mixed configuration, monodirezionale primary + auto-relief secondary', note:'Double Isolation and Bleed con self-relief automatico downstream' },
+  'metal':      { nome:'Metal seat', desc:'Sedi metalliche con riporto TCC, CCC o Stellite, lappate di precisione', note:'Servizi alta T°, abrasivi, gas test API 598 rate B/C' },
+  'soft-peek':  { nome:'Soft seat PEEK', desc:'PEEK fino a +260°C, alta resistenza meccanica', note:'Vapore alta T°, idrocarburi alti' },
+  'soft-devlon':{ nome:'Soft seat Devlon', desc:'Devlon fino a +200°C, eccellente in cryogenic', note:'LNG, criogenico, servizi general-purpose' }
+};
+
+// ============================================================
+// ITP TEMPLATE
+// ============================================================
+const ITP_FASI = [
+  {
+    fase: 'Materiali e componenti',
+    items: [
+      { att:'Verifica certificati materiali corpo', doc:'EN 10204 3.1', w:'H', r:'W', note:'Body, bonnet, closure' },
+      { att:'Verifica certificati materiali trim', doc:'EN 10204 3.1', w:'H', r:'W', note:'Stelo, sede, otturatore' },
+      { att:'PMI (Positive Material Identification)', doc:'ASTM E1086', w:'H', r:'W', note:'XRF in-house Energy Valves' },
+      { att:'Charpy V-notch impact test (se LT/Cryo)', doc:'ASTM A370', w:'H', r:'W', note:'A352-LCB obbligatorio < -29°C' },
+      { att:'Verifica durezza (NACE)', doc:'ASTM E10 / E18', w:'H', r:'W', note:'Cap HRC 22 se H₂S' }
+    ]
+  },
+  {
+    fase: 'Lavorazioni e assemblaggio',
+    items: [
+      { att:'Ispezione dimensionale corpo', doc:'Disegno costruttivo Energy', w:'W', r:'R', note:'Face-to-face, forature flange' },
+      { att:'NDT — Liquid Penetrant Test', doc:'ASME V Art.6 / ASTM E165', w:'W', r:'R', note:'Su superfici critiche e saldature' },
+      { att:'NDT — Magnetic Particle Test', doc:'ASME V Art.7', w:'W', r:'R', note:'Materiali ferromagnetici' },
+      { att:'NDT — Ultrasonic Test', doc:'ASME V Art.5', w:'W', r:'R', note:'Su corpi forgiati spessi (>50mm)' },
+      { att:'Verifica superfici di tenuta', doc:'Procedura QC Energy', w:'H', r:'W', note:'Ra ≤ 0.4-0.8 μm su sede e otturatore' },
+      { att:'Lapping sedi metalliche (se applicabile)', doc:'Procedura interna', w:'H', r:'W', note:'Per metal seat ball / butterfly 3ecc' },
+      { att:'Assemblaggio valvola', doc:'Procedura QC', w:'H', r:'W', note:'Coppia serraggio bulloneria controllata' },
+      { att:'Marcatura e identificazione', doc:'MSS SP-25 / API 6D', w:'H', r:'W', note:'Targhetta + marcatura corpo' }
+    ]
+  },
+  {
+    fase: 'Test e collaudi (in-house Energy Valves)',
+    items: [
+      { att:'Hydrostatic Shell Test', doc:'API 598 / API 6D / ISO 5208', w:'W', r:'R', note:'1.5× PN, durata da norma' },
+      { att:'Hydrostatic Seat Test (high pressure)', doc:'API 598 / API 6D', w:'W', r:'R', note:'Leakage rate A (soft) / B-D (metal)' },
+      { att:'Pneumatic Seat Test (low pressure)', doc:'API 598', w:'W', r:'R', note:'6 bar aria, leakage rate A' },
+      { att:'High Pressure Gas Test (se richiesto)', doc:'API 6A / Procedura Energy', w:'W', r:'R', note:'Banchi Energy fino a 700 bar' },
+      { att:'Cryogenic Test (se Cryo)', doc:'BS 6364 / MSS SP-134', w:'H', r:'W', note:'Cabina N₂ liquido in-house, fino -196°C' },
+      { att:'Fugitive Emission Test', doc:'ISO 15848-1 / TA-Luft', w:'W', r:'W', note:'Classe B/C, He gas, banchi Energy' },
+      { att:'Fire Test (se Fire Safe)', doc:'API 6FA / API 607 / ISO 10497', w:'W', r:'W', note:'Test esterno laboratorio certificato' },
+      { att:'Functional Test', doc:'Procedura Energy', w:'W', r:'R', note:'Coppia, corsa, arresti, cycle test' },
+      { att:'Torque Test', doc:'Procedura Energy', w:'W', r:'R', note:'Banchi torque test in-house' }
+    ]
+  },
+  {
+    fase: 'Documentazione finale',
+    items: [
+      { att:'Data Book / Quality Dossier', doc:'Lista contratto', w:'R', r:'R', note:'Tutti i certificati e test report' },
+      { att:'Dichiarazione di conformità CE / PED', doc:'Direttiva 2014/68/UE', w:'H', r:'W', note:'Cat. II-III in base a fluido e DN' },
+      { att:'API 6D Monogram (se richiesto)', doc:'API Q1 / API 6D', w:'H', r:'W', note:'Energy Valves licenziataria API 6D' },
+      { att:'EAC Conformity (TR CU)', doc:'TR CU 010/2011 + 032/2013', w:'H', r:'W', note:'Per export Russia/CIS' },
+      { att:'Test report firmato Energy', doc:'Formato standard Energy Valves', w:'R', r:'R', note:'Con firma QC Manager' },
+      { att:'Packing list e marking imballo', doc:'Contratto', w:'H', r:'W', note:'' }
+    ]
+  }
+];
+
+// ============================================================
+// OPZIONI DISPONIBILI
+// ============================================================
+const OPZIONI = [
+  { cod:'ENP',     nome:'ENP trim coating', desc:'Electroless Nickel Plating 25-50 μm su sfera, stelo e sedi. Per fluidi corrosivi, H₂S service, abrasivi.', imp:'supplemento' },
+  { cod:'HJ',      nome:'Heating Jacket', desc:'Camicia di riscaldamento integrata con attacchi flangiati, a saldare o filettati. Per fluidi viscosi, polimeri o congelanti.', imp:'supplemento' },
+  { cod:'EXT',     nome:'Extended bonnet', desc:'Stelo allungato per applicazioni criogeniche o alta temperatura. Mantiene la zona di tenuta in temperatura operativa sicura.', imp:'supplemento' },
+  { cod:'LIP',     nome:'Lip-seal stem', desc:'Tenuta a labbro su stelo per servizi cryogenic, fugitive emission classe B, dove o-ring elastomerici non sono applicabili.', imp:'supplemento' },
+  { cod:'LD',      nome:'Locking device', desc:'Dispositivo di blocco LOTO in posizione aperto/chiuso. Richiesto da procedure di sicurezza impianto.', imp:'standard' },
+  { cod:'PI',      nome:'Position indicator', desc:'Indicatore di posizione visivo, magnetico o con micro switch per remoting.', imp:'standard' },
+  { cod:'DC',      nome:'Drain / Vent / Test connection', desc:'Punti di spurgo o connessioni di prova sul corpo. Tipico per DBB e per test di tenuta in loco.', imp:'standard' },
+  { cod:'AS',      nome:'Anti-static device', desc:'Continuità elettrica stelo-corpo-sfera in conformità ISO 17292 / BS 5146. Standard per servizi gas.', imp:'standard' },
+  { cod:'METAL',   nome:'Sedi metalliche TCC / CCC / Stellite', desc:'Trim metal-to-metal con riporto carburi tungsten o cromo, lappato. Per alta T°, servizi abrasivi, criogenico esteso.', imp:'supplemento' },
+  { cod:'PEEK',    nome:'Sedi PEEK / TFM / Devlon', desc:'Materiali sede speciali. PEEK fino +260°C, TFM per vapore, Devlon per cryogenic.', imp:'supplemento' },
+  { cod:'VPORT',   nome:'V-port ball', desc:'Sfera con port a V per controllo modulante e regolazione. Solo ball valve.', imp:'supplemento' },
+  { cod:'WAFER',   nome:'Wafer / Lug body', desc:'Corpo compatto per installazione tra flange. Ridotto peso e ingombro. Solo butterfly e check dual-plate.', imp:'standard' },
+  { cod:'GEAR',    nome:'Gear operator (riduttore)', desc:'Riduttore manuale per DN ≥ 6" o ANSI ≥ 600. Compatibile ISO 5211 per attuazione successiva.', imp:'standard' },
+  { cod:'ACT',     nome:'Attuatore + control panel', desc:'Pneumatic R&P o Scotch Yoke, elettrico, idraulico. Con elettrovalvole, finecorsa, filtro riduttore, regolatori velocità.', imp:'supplemento' }
+];
+
+// ============================================================
+// CAPACITÀ TEST IN-HOUSE ENERGY VALVES
+// ============================================================
+const TESTING_CAPABILITY = [
+  { nome:'Three-heads Vertical Test Bench', desc:'60 ton · 700 bar · per valvole piccole/medie multi-test in parallelo', applies:['hydro','seat'] },
+  { nome:'Vertical Test Bench', desc:'50 ton · 700 bar · test verticali standard', applies:['hydro','seat'] },
+  { nome:'Horizontal Test Bench', desc:'400 ton · 1050 bar · per valvole grandi/altissima pressione', applies:['hydro','seat','highpressure'] },
+  { nome:'Cryogenic Testing Unit', desc:'Cabina N₂ liquido fino a -196°C · test BS 6364 / MSS SP-134', applies:['cryo'] },
+  { nome:'High Pressure Gas Station with Booster', desc:'Booster fino a 700 bar · gas test su tutti i banchi', applies:['highpressure','gas'] },
+  { nome:'Fugitive Emission Test', desc:'ISO 15848-1 / TA-Luft · He gas · classe B/C', applies:['fe'] },
+  { nome:'Torque Test', desc:'Banchi dedicati per misura coppia breakaway / running / max', applies:['torque'] },
+  { nome:'NDT Suite', desc:'PT, MT, UT, RT (esterno), PMI XRF in-house', applies:['ndt'] }
+];
+
+// ============================================================
+// MOTORE DI SELEZIONE
+// ============================================================
+function onFamigliaChange() {
+  configura();
+}
+
+function selezionaProdotto(famiglia) {
+  return PRODOTTI[famiglia] || null;
+}
+
+function getAvvertenze(famiglia, prodotto, dn, ansi, temp, certs, materiale, seat) {
+  const dnNum = parseInt(dn) || 0;
+  const ansiNum = parseInt(ansi) || 0;
+  const warns = [];
+
+  if (!prodotto) return warns;
+
+  // Controlli range
+  if (dnNum > 0 && prodotto.dnMax && dnNum > prodotto.dnMax) {
+    warns.push(`${prodotto.nome} disponibile fino DN ${prodotto.dnMax} — per DN superiori valutare altra famiglia o configurazione speciale`);
+  }
+  if (dnNum > 0 && prodotto.dnMin && dnNum < prodotto.dnMin) {
+    warns.push(`${prodotto.nome} con minimo DN ${prodotto.dnMin} — per DN inferiori valutare ${prodotto.fam === 'Ball' ? 'forged ball valve' : 'forged version'}`);
+  }
+  if (ansiNum > 0 && prodotto.ansiMax && ansiNum > prodotto.ansiMax) {
+    warns.push(`${prodotto.nome} disponibile fino ANSI ${prodotto.ansiMax} — per classi superiori valutare altra famiglia`);
+  }
+
+  // Controlli temperatura
+  if (temp === 'cryo' && famiglia !== 'ball-cryogenic' && famiglia.startsWith('ball')) {
+    warns.push('Servizio criogenico: famiglia "Ball Cryogenic" più appropriata, con extended bonnet test -196°C in-house');
+  }
+  if (temp === 'cryo' && materiale === 'cs') {
+    warns.push('Servizio criogenico con Carbon Steel non ammesso — passare a A352-LCB o Stainless Steel');
+  }
+  if (temp === 'hht' && (seat === 'soft-peek' || seat === 'soft-devlon')) {
+    warns.push('Altissima temperatura: sedi soft non applicabili — passare a metal seat (TCC/CCC/Stellite)');
+  }
+  if (temp === 'hht') {
+    warns.push('Altissima temperatura (>+500°C): sedi metalliche obbligatorie, guarnizioni grafite, no elastomeri');
+  }
+
+  // Controlli NACE
+  if (certs.includes('nace') && !['cs','ss','duplex','sduplex','lcb'].includes(materiale)) {
+    warns.push('NACE H₂S: verificare hardness cap HRC 22 su tutti i componenti a pressione e compatibilità materiale');
+  }
+
+  // Controlli SIL
+  if (certs.includes('sil')) {
+    warns.push('SIL: richiede analisi PFD/PFH e documentazione FMEDA — coinvolgere ufficio tecnico Energy per qualifica');
+  }
+
+  // Controlli specifici famiglia
+  if (famiglia === 'butterfly-3ecc' && ansiNum > 600) {
+    warns.push('Butterfly Triple Eccentric Energy disponibile fino ANSI 600 — per classi superiori passare a ball trunnion');
+  }
+  if (famiglia === 'plug-sleeve' && ansiNum > 300) {
+    warns.push('Sleeve Type Plug Valve disponibile fino ANSI 300 — per classi superiori valutare Pressure Balanced');
+  }
+  if (famiglia === 'check-dual' && ansiNum > 900) {
+    warns.push('Dual-plate check disponibile fino ANSI 900 — per classi superiori valutare swing check cast');
+  }
+
+  return warns;
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function configura() {
+  const famiglia = document.getElementById('famiglia').value;
+  const dn = document.getElementById('dn').value;
+  const pressione = document.getElementById('pressione').value;
+  const materiale = document.getElementById('materiale').value;
+  const temperatura = document.getElementById('temperatura').value;
+  const passaggio = document.getElementById('passaggio').value;
+  const connessione = document.getElementById('connessione').value;
+  const azionamento = document.getElementById('azionamento').value;
+  const seat = document.getElementById('seat').value;
+  const certs = Array.from(document.querySelectorAll('input[name="cert"]:checked')).map(c => c.value);
+
+  if (!famiglia || !dn || !pressione) {
+    document.getElementById('resultWrap').classList.remove('active');
+    return;
+  }
+
+  const prodotto = selezionaProdotto(famiglia);
+  if (!prodotto) {
+    document.getElementById('resultWrap').classList.remove('active');
+    return;
+  }
+  const mat = MATERIALI[materiale] || { nome:'Da specificare', body:'—', trim:'—', note:'Specificare materiale corpo' };
+  const tmp = TEMPERATURE[temperatura] || { nome:'Standard', range:'-29°C / +150°C', note:'', ext:'' };
+  const seatCfg = SEAT_CONFIG[seat] || null;
+  const dim = (DIMENSIONI[famiglia] && DIMENSIONI[famiglia][parseInt(dn)] && DIMENSIONI[famiglia][parseInt(dn)][pressione]) || null;
+  const warns = getAvvertenze(famiglia, prodotto, dn, pressione, temperatura, certs, materiale, seat);
+
+  // HEADER
+  document.getElementById('rArticle').textContent = `Energy Valves · ${prodotto.code}`;
+  document.getElementById('rName').textContent = prodotto.nome;
+  document.getElementById('rSub').textContent = prodotto.sub;
+
+  // Affidabilità
+  let conf = 'Alta';
+  if (warns.length >= 3) conf = 'Da verificare';
+  else if (warns.length >= 1) conf = 'Media';
+  document.getElementById('rConf').textContent = conf;
+
+  // MOTIVAZIONE
+  let mot = `${prodotto.code} — ${prodotto.nome} è la soluzione Energy Valves selezionata per questa applicazione.\n\n`;
+  if (famiglia === 'ball-trunnion') mot += 'Trunnion mounted: sfera supportata su perni, indicato per grandi taglie e alte pressioni dove la floating non è applicabile. Tipicamente pipeline, transport, alta classe ANSI. ';
+  else if (famiglia === 'ball-floating') mot += 'Sfera flottante: design economico e robusto per general service fino DN 200 e ANSI 2500. Ottimizzato per intercettazione on/off. ';
+  else if (famiglia === 'ball-cryogenic') mot += 'Cryogenic ball valve con bonnet esteso (compliance BS 6364): mantiene la tenuta dello stelo fuori dalla zona criogenica, evitando il congelamento. Test -196°C eseguibile presso unità in-house Energy. ';
+  else if (famiglia === 'ball-metal') mot += 'Metal-to-metal seated ball valve: sedi hardfaced con TCC, CCC o Stellite, lappate per garantire le classi di tenuta API 598. Indicato per servizi abrasivi, alta T° o quando soft seat non applicabile. ';
+  else if (famiglia === 'ball-dbb') mot += 'Modular Double Block & Bleed: doppia sfera + needle valve in unico corpo, riduce drasticamente leak point e ingombro rispetto a soluzione tradizionale 2 valvole + spillo. ';
+  else if (famiglia === 'ball-3way') mot += 'Three/Four way ball valve: configurazione L-port (deviazione) o T-port (miscelazione/by-pass). Ottimizza skid e impianti modulari. ';
+  else if (famiglia === 'gate-cast') mot += 'Cast steel gate valve API 600: full bore, OS&Y, bolted bonnet. Soluzione standard per intercettazione affidabile in tutte le condizioni di servizio. ';
+  else if (famiglia === 'gate-forged') mot += 'Forged steel gate valve API 602: design compatto in forgiato per small bore (≤2"), classi alte. Robustezza superiore al cast su piccole taglie. ';
+  else if (famiglia === 'globe-cast') mot += 'Cast steel globe valve BS 1873: straight pattern, OS&Y, ottima tenuta in regolazione e intercettazione modulante. ';
+  else if (famiglia === 'globe-forged') mot += 'Forged steel globe valve API 602: small bore, design compatto, alte classi di pressione. ';
+  else if (famiglia === 'check-cast') mot += 'Cast steel swing check valve BS 1868 / API 6D: bolted cover, anti-rotation disc, installazione orizzontale o verticale (flusso ascendente). ';
+  else if (famiglia === 'check-dual') mot += 'Dual-plate check valve API 594: design wafer/lug compatto, apertura rapida, anti water-hammer. Ridotto peso e ingombro. ';
+  else if (famiglia === 'check-forged') mot += 'Forged steel check valve API 602: lift type o swing type, small bore, alte classi. ';
+  else if (famiglia === 'plug-sleeve') mot += 'Sleeve type plug valve API 599: PTFE sleeved, tapered plug, large port, non lubrificata. Indicata per servizi corrosivi e con solidi sospesi. ';
+  else if (famiglia === 'plug-balanced') mot += 'Pressure balanced plug valve: design API 599 per intercettazione di idrocarburi e fluidi di processo, range -29°C/+121°C. ';
+  else if (famiglia === 'butterfly-3ecc') mot += 'Triple eccentric butterfly valve API 609: tenuta metal-to-metal con piatto e sede composita lamellare, lunga durata, fire safe. Wafer/Lug/Flange. ';
+
+  if (mat.nome !== 'Da specificare') {
+    mot += `\n\nMateriale corpo selezionato: ${mat.nome} (${mat.body}). Trim: ${mat.trim}. ${mat.note}.`;
+  }
+  mot += `\n\nRange operativo: ${tmp.range}. ${tmp.note}.`;
+  if (tmp.ext) mot += ` ${tmp.ext}.`;
+  if (seatCfg) mot += `\n\nConfigurazione sede: ${seatCfg.nome} — ${seatCfg.desc}. ${seatCfg.note}.`;
+
+  document.getElementById('rMotivazione').textContent = mot;
+
+  // SPECS
+  const specsEl = document.getElementById('rSpecs');
+  specsEl.innerHTML = '';
+  const dnInch = {15:'1/2"',20:'3/4"',25:'1"',40:'1-1/2"',50:'2"',65:'2-1/2"',80:'3"',100:'4"',150:'6"',200:'8"',250:'10"',300:'12"',350:'14"',400:'16"',450:'18"',500:'20"',600:'24"'}[parseInt(dn)] || '';
+  const azText = {lever:'Manuale leva',gear:'Riduttore manuale',handwheel:'Volantino',pneumatic:'Attuatore pneumatico',electric:'Attuatore elettrico',hydraulic:'Attuatore idraulico'}[azionamento] || '—';
+  const connText = {rf:'Flangiata RF',rtj:'Flangiata RTJ',bw:'Butt Weld',sw:'Socket Weld',npt:'NPT',hub:'HUB ends',wafer:'Wafer/Lug'}[connessione] || '—';
+  const passText = {full:'Full bore',reduced:'Reduced bore'}[passaggio] || '—';
+  const specs = [
+    { label:'Codice Energy', value:prodotto.code },
+    { label:'Famiglia', value:prodotto.fam },
+    { label:'Diametro nominale', value:`DN ${dn} / ${dnInch}` },
+    { label:'Classe pressione', value:'ANSI ' + pressione + ' / PN ' + ({150:'20',300:'50',600:'100',900:'150',1500:'250',2500:'420'}[pressione]||'—') },
+    { label:'Materiale corpo', value:mat.nome },
+    { label:'Materiale trim', value:mat.trim },
+    { label:'Temperatura', value:tmp.range },
+    { label:'Connessione', value:connText },
+    { label:'Passaggio', value:passText },
+    { label:'Sede', value:seatCfg ? seatCfg.nome : 'Standard' },
+    { label:'Azionamento', value:azText },
+    { label:'Design code', value:prodotto.design.split(' · ')[0] }
+  ];
+  specs.forEach(s => { specsEl.innerHTML += `<div class="spec-item"><div class="spec-label">${s.label}</div><div class="spec-val">${s.value}</div></div>`; });
+
+  // NORME
+  const normeEl = document.getElementById('rNorme');
+  normeEl.innerHTML = '';
+  const norme = prodotto.design.split(' · ').concat(['ASME B16.5 (Flange)', 'ASME B16.10 (Face-to-face)', 'EN 12266-1 / API 598 (Test)']);
+  norme.forEach(n => { normeEl.innerHTML += `<span class="tag dark">${n}</span>`; });
+
+  // AVVERTENZE
+  const warnEl = document.getElementById('rWarn');
+  warnEl.innerHTML = warns.map(w => `<div class="warn-box">⚠ ${w}</div>`).join('');
+
+  // CERTIFICATI
+  const certBody = document.getElementById('certBody');
+  certBody.innerHTML = '';
+  const allCerts = [
+    { nome:'Materiali EN 10204 3.1', norma:'EN 10204', stato:'standard', note:'Body, trim, bonnet — emessi da fonderia/forgia certificata' },
+    { nome:'PED', norma:'2014/68/UE Modulo H', stato: certs.includes('ped') ? 'richiesta' : 'standard', note:'Cat. II-III in base a fluido e DN — Energy auditata TÜV Hessen' },
+    { nome:'API 6D Monogram', norma:'API 6D / API Q1', stato: certs.includes('api6d') ? 'richiesta' : 'standard', note:'Energy Valves licenziataria API 6D (Lic. 6D-1574)' },
+    { nome:'Top Mounting ISO 5211', norma:'ISO 5211', stato:'standard', note:'Interfaccia standard per attuazione' },
+    { nome:'Anti-static', norma:'ISO 17292 / BS 5146', stato:'standard', note:'Continuità elettrica stelo-corpo-sfera' },
+    { nome:'Fire Safe', norma:'API 6FA / API 607 / ISO 10497', stato: certs.includes('firesafe') ? 'richiesta' : 'opzionale', note:'Test esterno laboratorio certificato' },
+    { nome:'ATEX', norma:'Direttiva 94/9/EC', stato: certs.includes('atex') ? 'richiesta' : 'opzionale', note:'Energy approvata EVPÚ Notified Body 1293' },
+    { nome:'SIL', norma:'IEC 61508 / 61511', stato: certs.includes('sil') ? 'richiesta' : 'opzionale', note:'Energy certificata TÜV — analisi PFD/PFH dedicata' },
+    { nome:'TA-Luft / Fugitive Emission', norma:'ISO 15848-1', stato: certs.includes('taluft') ? 'richiesta' : 'opzionale', note:'Test FE in-house, classe B/C' },
+    { nome:'NACE MR0175 / MR0103', norma:'ISO 15156', stato: certs.includes('nace') ? 'richiesta' : 'opzionale', note:'H₂S sour service, hardness cap HRC 22' },
+    { nome:'EAC (TR CU)', norma:'TR CU 010 + 032', stato: certs.includes('eac') ? 'richiesta' : 'opzionale', note:'Per export Russia / Eurasia Customs Union' },
+    { nome:'Cryogenic Test', norma:'BS 6364 / MSS SP-134', stato: certs.includes('cryotest') || temperatura === 'cryo' ? 'richiesta' : 'opzionale', note:'Test in-house cabina N₂ liquido fino -196°C' }
+  ];
+  allCerts.forEach(c => {
+    const sc = c.stato === 'richiesta' ? 'cert-req' : c.stato === 'standard' ? 'cert-ok' : 'cert-opt';
+    const st = c.stato === 'richiesta' ? '⚠ Richiesta' : c.stato === 'standard' ? '✓ Standard' : '— Opzionale';
+    certBody.innerHTML += `<tr><td>${c.nome}</td><td style="font-family:'DM Mono',monospace;font-size:11px">${c.norma}</td><td><span class="${sc}">${st}</span></td><td>${c.note}</td></tr>`;
+  });
+
+  const testsEl = document.getElementById('rTests');
+  testsEl.innerHTML = '';
+  const tests = ['Hydrostatic Shell Test (API 598)','Hydrostatic Seat Test','Pneumatic Seat Test (6 bar)','Functional Test','PMI / XRF','Visual Test','Dimensional Inspection'];
+  if (certs.includes('taluft')) tests.push('Fugitive Emission ISO 15848-1');
+  if (certs.includes('firesafe')) tests.push('Fire Test API 6FA / 607');
+  if (certs.includes('cryotest') || temperatura === 'cryo') tests.push('Cryogenic Test (in-house)');
+  if (certs.includes('nace')) tests.push('Hardness Test (NACE)');
+  if (parseInt(pressione) >= 1500) tests.push('Ultrasonic Test (UT)');
+  tests.forEach(t => { testsEl.innerHTML += `<span class="tag green">${t}</span>`; });
+
+  // ITP
+  const itpEl = document.getElementById('itpContent');
+  itpEl.innerHTML = '';
+  ITP_FASI.forEach(fase => {
+    let html = `<div class="itp-section"><div class="itp-section-title">${fase.fase}</div>`;
+    html += `<table class="itp-table"><thead><tr><th style="width:30px">#</th><th>Attività</th><th>Documento di riferimento</th><th style="text-align:center;width:40px">W</th><th style="text-align:center;width:40px">R</th><th>Note</th></tr></thead><tbody>`;
+    fase.items.forEach((item, i) => {
+      html += `<tr><td style="color:var(--gray-400);font-size:11px">${i+1}</td><td>${item.att}</td><td style="font-family:'DM Mono',monospace;font-size:10px;color:var(--gray-600)">${item.doc}</td><td style="text-align:center"><span class="w-badge w-${item.w.toLowerCase()}">${item.w}</span></td><td style="text-align:center"><span class="w-badge w-${item.r.toLowerCase()}">${item.r}</span></td><td style="font-size:11px;color:var(--gray-400)">${item.note}</td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+    itpEl.innerHTML += html;
+  });
+
+  // DISEGNO / QUOTE
+  document.getElementById('drawTitle').textContent = `Quote indicative — ${prodotto.nome} · DN ${dn} / ${dnInch} · ANSI ${pressione}`;
+  const drawEl = document.getElementById('drawingBox');
+  if (dim) {
+    drawEl.innerHTML = `
+<pre style="font-size:11px;line-height:1.7;color:var(--black);font-family:'DM Mono',monospace;margin-bottom:1rem">
+╔══════════════════════════════════════════════════╗
+║  ENERGY VALVES — QUOTE INDICATIVE                ║
+║  ${(prodotto.code+' · '+prodotto.nome).substring(0,46).padEnd(48)}║
+╠══════════════════════════════════════════════════╣
+║  DN ${String(dn+' ('+dnInch+')').padEnd(11)} │ ANSI ${String(pressione).padEnd(6)} │ ${mat.nome.substring(0,15).padEnd(15)} ║
+╚══════════════════════════════════════════════════╝</pre>`;
+    drawEl.innerHTML += `<div class="section-label" style="margin-bottom:.75rem">Quote principali (mm) — ASME B16.10 / B16.5</div>`;
+    const rows = [
+      ['L', 'Face-to-face (ASME B16.10)', dim.L + ' mm'],
+      ['D', 'Diametro esterno flangia (ASME B16.5)', dim.D + ' mm'],
+      ['H', 'Altezza totale con azionamento', dim.H + ' mm'],
+      ['PN', 'Pressione nominale', 'ANSI ' + pressione + ' (PN ' + ({150:'20',300:'50',600:'100',900:'150',1500:'250',2500:'420'}[pressione]||'—') + ')'],
+      ['W', 'Peso indicativo', '~ ' + dim.W + ' kg']
+    ];
+    rows.forEach(r => {
+      drawEl.innerHTML += `<div class="dim-row"><span class="dim-key">${r[0]} — ${r[1]}</span><span class="dim-val">${r[2]}</span></div>`;
+    });
+    if (tmp.ext) drawEl.innerHTML += `<div class="note-box" style="margin-top:1rem">📌 ${tmp.ext}</div>`;
+  } else {
+    drawEl.innerHTML = `<div style="color:var(--gray-400);font-size:13px;text-align:center;padding:2rem">Quote dimensionali non disponibili per questa combinazione DN / Classe.<br/>Contattare ufficio tecnico Energy Valves per disegno costruttivo specifico.</div>`;
+  }
+
+  // OPZIONI
+  const optGrid = document.getElementById('optionsGrid');
+  optGrid.innerHTML = '';
+  // filtra opzioni applicabili per famiglia
+  let opzApplicabili = OPZIONI.slice();
+  if (!famiglia.startsWith('ball')) {
+    opzApplicabili = opzApplicabili.filter(o => !['VPORT'].includes(o.cod));
+  }
+  if (famiglia !== 'butterfly-3ecc' && famiglia !== 'check-dual') {
+    opzApplicabili = opzApplicabili.filter(o => o.cod !== 'WAFER');
+  }
+  if (famiglia.startsWith('check')) {
+    opzApplicabili = opzApplicabili.filter(o => !['LD','PI','VPORT','GEAR','ACT'].includes(o.cod));
+  }
+  opzApplicabili.forEach(o => {
+    const impClass = o.imp === 'supplemento' ? 'color:var(--amber);background:var(--amber-bg)' : 'color:var(--green);background:var(--green-bg)';
+    optGrid.innerHTML += `<div class="option-card"><div class="option-code">${o.cod}</div><div class="option-name">${o.nome}</div><div class="option-desc">${o.desc}</div><span style="display:inline-block;margin-top:6px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:.04em;${impClass}">${o.imp === 'supplemento' ? '+ SUPPLEMENTO' : 'STANDARD'}</span></div>`;
+  });
+
+  // TESTING IN-HOUSE
+  const testingEl = document.getElementById('testingContent');
+  testingEl.innerHTML = `<div class="result-text" style="margin-bottom:1.25rem">Energy Valves dispone di un dipartimento testing interno completo, che consente di eseguire in-house tutti i test richiesti dalle normative di riferimento, abbreviando significativamente i lead time di consegna e aumentando il controllo qualità.</div>`;
+  TESTING_CAPABILITY.forEach(t => {
+    testingEl.innerHTML += `<div class="testing-badge"><div class="title">${t.nome}</div>${t.desc}</div>`;
+  });
+  testingEl.innerHTML += `<div class="note-box" style="margin-top:1.25rem">Energy Valves è auditata da TÜV Hessen per PED 2014/68/UE (modulo H), licenziataria API 6D, certificata ATEX 94/9/EC tramite EVPÚ NB 1293, certificata IEC 61508 (SIL) e EAC (TR CU) per export verso Russia / Eurasia.</div>`;
+
+  document.getElementById('resultWrap').classList.add('active');
+  document.getElementById('resultWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+function resetForm() {
+  document.getElementById('resultWrap').classList.remove('active');
+  document.querySelectorAll('select').forEach(s => s.value = '');
+  document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('printBtn').addEventListener('click', function() {
+    window.print();
+  });
+});
+</script>
+</body>
+</html>
